@@ -1,0 +1,123 @@
+name: build-release
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-release-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  V_VERSION: '0.5.2'
+
+jobs:
+  test:
+    name: Test (unit suite)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: vlang/setup-v@v1
+        with:
+          version: ${{ env.V_VERSION }}
+      - name: Install ui2 module
+        run: |
+          mkdir -p "$HOME/.vmodules"
+          git clone --depth 1 https://github.com/vlang/ui.git "$HOME/.vmodules/ui2"
+      - name: Run tests
+        run: v test .
+
+  build:
+    name: Build ${{ matrix.name }}
+    needs: test
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            name: linux-amd64
+            output: bubbleupnp-v-linux-amd64
+            command: v -d ui2_custom_rendering -o bubbleupnp-v-linux-amd64 .
+            apt: true
+          - os: windows-latest
+            name: windows-amd64
+            output: bubbleupnp-v-windows-amd64.exe
+            command: v -d ui2_custom_rendering -o bubbleupnp-v-windows-amd64.exe .
+            apt: false
+          - os: ubuntu-latest
+            name: android-arm64
+            output: bubbleupnp-v-android-arm64
+            command: v -os android -arch arm64 -cc "$ANDROID_CC" -d ui2_custom_rendering -o bubbleupnp-v-android-arm64 .
+            apt: false
+    steps:
+      - uses: actions/checkout@v4
+      - uses: vlang/setup-v@v1
+        with:
+          version: ${{ env.V_VERSION }}
+      - name: Install ui2 module
+        run: |
+          mkdir -p "$HOME/.vmodules"
+          git clone --depth 1 https://github.com/vlang/ui.git "$HOME/.vmodules/ui2"
+      - name: Install Linux graphics dependencies
+        if: matrix.apt
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libx11-dev libxcursor-dev libxi-dev libxrandr-dev libxinerama-dev libgl1-mesa-dev libasound2-dev
+      - name: Select Android NDK clang
+        if: matrix.name == 'android-arm64'
+        run: |
+          NDK="${ANDROID_NDK_HOME:-$ANDROID_NDK_LATEST_HOME}"
+          echo "Using NDK: $NDK"
+          echo "ANDROID_CC=$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android24-clang" >> "$GITHUB_ENV"
+      - name: Build
+        env:
+          ANDROID_CC: ${{ env.ANDROID_CC }}
+        run: ${{ matrix.command }}
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: bubbleupnp-v-${{ matrix.name }}
+          path: ${{ matrix.output }}
+          if-no-files-found: error
+
+  release:
+    name: Publish release
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: bubbleupnp-v-*
+          path: dist
+          merge-multiple: true
+      - name: List release assets
+        run: ls -lh dist
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*
+          generate_release_notes: true
+          fail_on_unmatched_files: true
+          body: |
+            Cross-platform BubbleUPnP-style controller built from source with V ${{ env.V_VERSION }} + ui2.
+
+            Assets:
+            - `bubbleupnp-v-linux-amd64` — native Linux binary with the custom gg renderer.
+            - `bubbleupnp-v-windows-amd64.exe` — native Windows binary with the custom gg renderer.
+            - `bubbleupnp-v-android-arm64` — Android arm64 native executable cross-compiled with the NDK. It requires an APK/JNI wrapper to install as a normal app; see ROADMAP.md.
+
+            Unit tests run in CI before these artifacts are built.

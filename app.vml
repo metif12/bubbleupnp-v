@@ -1,0 +1,1254 @@
+Screen {
+    id: root
+    background: app.bg
+
+    // ---------- top bar ----------
+    Rectangle {
+        id: topbar
+        x: 0
+        y: 0
+        width: root.width
+        height: 60
+        background: app.panel
+        corner_radius: 0
+
+        Label {
+            text: 'BubbleUPnP V'
+            x: 16
+            y: 6
+            width: 300
+            height: 24
+            color: app.text
+            font_size: 18
+            bold: true
+        }
+        Label {
+            text: app.status
+            x: 16
+            y: 31
+            width: 300
+            height: 20
+            color: app.muted
+            font_size: 11
+        }
+        TextField {
+            id: search
+            bind.text: app.search_query
+            on_change: app.search_changed(app.search_query)
+            placeholder: 'Search library...'
+            x: 330
+            y: 14
+            width: 250
+            height: 32
+            background: app.bg
+            color: app.text
+            corner_radius: 6
+            font_size: 13
+        }
+        Button {
+            text: 'Scan'
+            on_tap: app.rescan()
+            x: 592
+            y: 14
+            width: 76
+            height: 32
+            background: app.accent_color
+            color: '#FFFFFF'
+            corner_radius: 6
+        }
+        Button {
+            text: app.settings.dark_theme ? 'Light' : 'Dark'
+            on_tap: app.toggle_theme()
+            x: 676
+            y: 14
+            width: 76
+            height: 32
+            background: app.panel_alt
+            color: app.text
+            corner_radius: 6
+        }
+        Button {
+            text: 'Server'
+            on_tap: app.start_server()
+            x: 760
+            y: 14
+            width: 76
+            height: 32
+            background: app.panel_alt
+            color: app.text
+            corner_radius: 6
+        }
+        TextField {
+            id: import_path
+            bind.text: app.import_path
+            placeholder: 'Local folder path'
+            x: 846
+            y: 14
+            width: 220
+            height: 32
+            background: app.bg
+            color: app.text
+            corner_radius: 6
+            font_size: 12
+        }
+        Button {
+            text: 'Import'
+            on_tap: app.import_local(app.import_path)
+            x: 1074
+            y: 14
+            width: 70
+            height: 32
+            background: app.panel_alt
+            color: app.text
+            corner_radius: 6
+        }
+        Label {
+            text: app.clock
+            x: root.width - 30
+            y: 18
+            width: 28
+            height: 20
+            color: app.muted
+            font_size: 11
+            align: center
+        }
+    }
+
+    // ---------- left navigation ----------
+    Rectangle {
+        id: sidebar
+        x: 0
+        y: 66
+        width: 196
+        height: root.height - 132
+        background: app.panel
+        corner_radius: 0
+
+        Label {
+            text: 'NAVIGATION'
+            x: 12
+            y: 10
+            width: 172
+            height: 18
+            color: app.muted
+            font_size: 11
+            bold: true
+        }
+        Repeater {
+            model: app.nav_rows
+            key: item.id
+            Button {
+                text: item.glyph + '  ' + item.name
+                on_tap: app.set_nav(item.id)
+                native: true
+                x: 10
+                y: 32 + index * 38
+                width: 176
+                height: 32
+                background: item.selected ? app.selected_bg : app.panel
+                color: app.text
+                corner_radius: 6
+                font_size: 13
+            }
+        }
+        Label {
+            text: 'LIBRARIES'
+            x: 12
+            y: 248
+            width: 172
+            height: 18
+            color: app.muted
+            font_size: 11
+            bold: true
+        }
+        Repeater {
+            model: app.source_rows
+            key: item.id
+            Button {
+                text: item.glyph + '  ' + item.name
+                on_tap: app.open_source(item.id)
+                native: true
+                x: 10
+                y: 270 + index * 36
+                width: 176
+                height: 30
+                background: item.selected ? app.selected_bg : app.panel
+                color: app.text
+                corner_radius: 6
+                font_size: 12
+            }
+        }
+        Button {
+            text: 'Search results'
+            on_tap: app.set_nav('search')
+            x: 10
+            y: root.height - 144
+            width: 176
+            height: 30
+            background: app.panel_alt
+            color: app.text
+            corner_radius: 6
+            font_size: 12
+        }
+    }
+
+    // ---------- browse ----------
+    Rectangle {
+        id: browse
+        hidden: app.nav != 'browse'
+        x: 204
+        y: 66
+        width: root.width - 220
+        height: root.height - 132
+        background: app.bg
+        corner_radius: 0
+
+        Label {
+            text: app.breadcrumb
+            x: 16
+            y: 8
+            width: browse.width - 32
+            height: 26
+            color: app.text
+            font_size: 17
+            bold: true
+        }
+        Button {
+            text: 'All'
+            on_tap: app.set_filter('all')
+            x: 16
+            y: 40
+            width: 64
+            height: 26
+            background: app.filter_kind == 'all' ? app.selected_bg : app.panel_alt
+            color: app.text
+            corner_radius: 5
+            font_size: 12
+        }
+        Button {
+            text: 'Music'
+            on_tap: app.set_filter('music')
+            x: 86
+            y: 40
+            width: 64
+            height: 26
+            background: app.filter_kind == 'music' ? app.selected_bg : app.panel_alt
+            color: app.text
+            corner_radius: 5
+            font_size: 12
+        }
+        Button {
+            text: 'Video'
+            on_tap: app.set_filter('video')
+            x: 156
+            y: 40
+            width: 64
+            height: 26
+            background: app.filter_kind == 'video' ? app.selected_bg : app.panel_alt
+            color: app.text
+            corner_radius: 5
+            font_size: 12
+        }
+        Button {
+            text: 'Photo'
+            on_tap: app.set_filter('photo')
+            x: 226
+            y: 40
+            width: 64
+            height: 26
+            background: app.filter_kind == 'photo' ? app.selected_bg : app.panel_alt
+            color: app.text
+            corner_radius: 5
+            font_size: 12
+        }
+        Button {
+            text: 'Folders'
+            on_tap: app.set_filter('folders')
+            x: 296
+            y: 40
+            width: 70
+            height: 26
+            background: app.filter_kind == 'folders' ? app.selected_bg : app.panel_alt
+            color: app.text
+            corner_radius: 5
+            font_size: 12
+        }
+        Button {
+            text: 'Up'
+            on_tap: app.go_up()
+            x: 16
+            y: 74
+            width: 60
+            height: 28
+            background: app.panel
+            color: app.text
+            corner_radius: 5
+        }
+        Button {
+            text: 'Home'
+            on_tap: app.go_home()
+            x: 82
+            y: 74
+            width: 64
+            height: 28
+            background: app.panel
+            color: app.text
+            corner_radius: 5
+        }
+        Button {
+            text: 'Play all'
+            on_tap: app.play_all()
+            x: 152
+            y: 74
+            width: 82
+            height: 28
+            background: app.accent_color
+            color: '#FFFFFF'
+            corner_radius: 5
+        }
+        Button {
+            text: '+ Queue all'
+            on_tap: app.enqueue_all()
+            x: 240
+            y: 74
+            width: 96
+            height: 28
+            background: app.panel
+            color: app.text
+            corner_radius: 5
+        }
+        Button {
+            text: 'Open in player'
+            on_tap: app.open_current()
+            x: 342
+            y: 74
+            width: 120
+            height: 28
+            background: app.panel
+            color: app.text
+            corner_radius: 5
+        }
+        Scroll {
+            id: browse_list
+            x: 16
+            y: 112
+            width: browse.width - 32
+            height: browse.height - 126
+            background: app.panel_alt
+            corner_radius: 8
+
+            Repeater {
+                model: app.item_rows
+                key: item.id
+                Button {
+                    text: item.glyph + '  ' + item.title + '    ' + item.meta
+                    on_tap: app.open_item(item.id)
+                    native: true
+                    x: 8
+                    y: index * 46 + 6
+                    width: browse_list.width - 108
+                    height: 40
+                    background: item.selected ? app.selected_bg : app.panel
+                    color: app.text
+                    corner_radius: 6
+                    font_size: 13
+                }
+                Button {
+                    text: '+'
+                    on_tap: app.enqueue_item(item.id)
+                    x: browse_list.width - 92
+                    y: index * 46 + 10
+                    width: 36
+                    height: 32
+                    background: app.panel
+                    color: app.accent_color
+                    corner_radius: 6
+                    font_size: 16
+                }
+                Button {
+                    text: '*'
+                    on_tap: app.toggle_star(item.id)
+                    x: browse_list.width - 52
+                    y: index * 46 + 10
+                    width: 36
+                    height: 32
+                    background: app.panel
+                    color: app.accent_color
+                    corner_radius: 6
+                    font_size: 16
+                }
+            }
+        }
+    }
+
+    // ---------- search results ----------
+    Rectangle {
+        id: search_screen
+        hidden: app.nav != 'search'
+        x: 204
+        y: 66
+        width: root.width - 220
+        height: root.height - 132
+        background: app.bg
+
+        Label {
+            text: 'Search results for: ' + app.search_query
+            x: 16
+            y: 10
+            width: search_screen.width - 32
+            height: 28
+            color: app.text
+            font_size: 17
+            bold: true
+        }
+        Scroll {
+            id: search_list
+            x: 16
+            y: 46
+            width: search_screen.width - 32
+            height: search_screen.height - 60
+            background: app.panel_alt
+            corner_radius: 8
+            Repeater {
+                model: app.search_results
+                key: item.id
+                Button {
+                    text: item.title + '  —  ' + item.artist
+                    on_tap: app.play_item(item.id)
+                    x: 8
+                    y: index * 40 + 6
+                    width: search_list.width - 24
+                    height: 34
+                    background: app.panel
+                    color: app.text
+                    corner_radius: 6
+                }
+            }
+        }
+    }
+
+    // ---------- now playing ----------
+    Rectangle {
+        id: now_screen
+        hidden: app.nav != 'now'
+        x: 204
+        y: 66
+        width: root.width - 220
+        height: root.height - 132
+        background: app.bg
+
+        Rectangle {
+            text: ''
+            x: 24
+            y: 24
+            width: 190
+            height: 190
+            background: app.panel_alt
+            corner_radius: 12
+        }
+        Label {
+            text: '♫'
+            x: 72
+            y: 62
+            width: 96
+            height: 110
+            color: app.accent_color
+            font_size: 72
+            align: center
+        }
+        Label {
+            text: app.now_title
+            x: 240
+            y: 26
+            width: now_screen.width - 260
+            height: 30
+            color: app.text
+            font_size: 23
+            bold: true
+        }
+        Label {
+            text: app.now_subtitle
+            x: 240
+            y: 60
+            width: now_screen.width - 260
+            height: 24
+            color: app.muted
+            font_size: 14
+        }
+        Label {
+            text: app.progress_label
+            x: 240
+            y: 94
+            width: 200
+            height: 22
+            color: app.text
+            font_size: 13
+        }
+        Button {
+            text: '« 15s'
+            on_tap: app.seek_delta(-15)
+            x: 240
+            y: 122
+            width: 72
+            height: 26
+            background: app.panel_alt
+            color: app.text
+            corner_radius: 5
+        }
+        Button {
+            text: '15s »'
+            on_tap: app.seek_delta(15)
+            x: 320
+            y: 122
+            width: 72
+            height: 26
+            background: app.panel_alt
+            color: app.text
+            corner_radius: 5
+        }
+        Button {
+            text: '◀◀'
+            on_tap: app.previous()
+            x: 240
+            y: 158
+            width: 68
+            height: 40
+            background: app.panel
+            color: app.text
+            corner_radius: 6
+            font_size: 16
+        }
+        Button {
+            text: app.playback.state == 'playing' ? '❚❚ Pause' : '▶ Play'
+            on_tap: app.toggle_play()
+            x: 316
+            y: 158
+            width: 110
+            height: 40
+            background: app.accent_color
+            color: '#FFFFFF'
+            corner_radius: 6
+        }
+        Button {
+            text: '■'
+            on_tap: app.stop()
+            x: 434
+            y: 158
+            width: 60
+            height: 40
+            background: app.panel
+            color: app.text
+            corner_radius: 6
+            font_size: 16
+        }
+        Button {
+            text: '▶▶'
+            on_tap: app.next()
+            x: 502
+            y: 158
+            width: 68
+            height: 40
+            background: app.panel
+            color: app.text
+            corner_radius: 6
+            font_size: 16
+        }
+        Button {
+            text: 'Shuffle'
+            on_tap: app.toggle_shuffle()
+            x: 240
+            y: 210
+            width: 86
+            height: 28
+            background: app.queue.shuffle ? app.selected_bg : app.panel_alt
+            color: app.text
+            corner_radius: 5
+        }
+        Button {
+            text: 'Repeat'
+            on_tap: app.toggle_repeat()
+            x: 334
+            y: 210
+            width: 86
+            height: 28
+            background: app.queue.repeat_all || app.queue.repeat_one ? app.selected_bg : app.panel_alt
+            color: app.text
+            corner_radius: 5
+        }
+        Button {
+            text: 'Open in player'
+            on_tap: app.open_current()
+            x: 428
+            y: 210
+            width: 120
+            height: 28
+            background: app.panel
+            color: app.text
+            corner_radius: 5
+        }
+        Button {
+            text: 'Copy URL'
+            on_tap: app.copy_stream_url()
+            x: 556
+            y: 210
+            width: 90
+            height: 28
+            background: app.panel
+            color: app.text
+            corner_radius: 5
+        }
+        Label {
+            text: 'Volume  ' + app.volume_label
+            x: 240
+            y: 252
+            width: 170
+            height: 22
+            color: app.text
+            font_size: 13
+        }
+        Button {
+            text: '−'
+            on_tap: app.volume_delta(-5)
+            x: 240
+            y: 280
+            width: 44
+            height: 28
+            background: app.panel_alt
+            color: app.text
+            corner_radius: 5
+            font_size: 16
+        }
+        Button {
+            text: '+'
+            on_tap: app.volume_delta(5)
+            x: 292
+            y: 280
+            width: 44
+            height: 28
+            background: app.panel_alt
+            color: app.text
+            corner_radius: 5
+            font_size: 16
+        }
+        Button {
+            text: 'Mute'
+            on_tap: app.set_volume(0)
+            x: 344
+            y: 280
+            width: 62
+            height: 28
+            background: app.panel_alt
+            color: app.text
+            corner_radius: 5
+        }
+        Label {
+            text: 'Sleep timer  ' + app.sleep_label
+            x: 450
+            y: 252
+            width: 200
+            height: 22
+            color: app.text
+            font_size: 13
+        }
+        Button {
+            text: 'Off'
+            on_tap: app.set_sleep(0)
+            x: 450
+            y: 280
+            width: 54
+            height: 28
+            background: app.panel_alt
+            color: app.text
+            corner_radius: 5
+        }
+        Button {
+            text: '15'
+            on_tap: app.set_sleep(15)
+            x: 512
+            y: 280
+            width: 54
+            height: 28
+            background: app.panel_alt
+            color: app.text
+            corner_radius: 5
+        }
+        Button {
+            text: '30'
+            on_tap: app.set_sleep(30)
+            x: 574
+            y: 280
+            width: 54
+            height: 28
+            background: app.panel_alt
+            color: app.text
+            corner_radius: 5
+        }
+        Button {
+            text: '60'
+            on_tap: app.set_sleep(60)
+            x: 636
+            y: 280
+            width: 54
+            height: 28
+            background: app.panel_alt
+            color: app.text
+            corner_radius: 5
+        }
+        Label {
+            text: 'Playback quality: ' + app.quality
+            x: 240
+            y: 330
+            width: 240
+            height: 22
+            color: app.muted
+            font_size: 12
+        }
+        Button {
+            text: 'Original'
+            on_tap: app.set_quality('Original')
+            x: 240
+            y: 358
+            width: 88
+            height: 26
+            background: app.panel_alt
+            color: app.text
+            corner_radius: 5
+            font_size: 11
+        }
+        Button {
+            text: 'MP3 320k'
+            on_tap: app.set_quality('MP3 320k')
+            x: 336
+            y: 358
+            width: 88
+            height: 26
+            background: app.panel_alt
+            color: app.text
+            corner_radius: 5
+            font_size: 11
+        }
+        Button {
+            text: 'Transcode'
+            on_tap: app.set_quality('Transcode')
+            x: 432
+            y: 358
+            width: 88
+            height: 26
+            background: app.panel_alt
+            color: app.text
+            corner_radius: 5
+            font_size: 11
+        }
+        Label {
+            text: 'Renderer: ' + app.device_label
+            x: 240
+            y: 410
+            width: 360
+            height: 22
+            color: app.muted
+            font_size: 12
+        }
+    }
+
+    // ---------- queue ----------
+    Rectangle {
+        id: queue_screen
+        hidden: app.nav != 'queue'
+        x: 204
+        y: 66
+        width: root.width - 220
+        height: root.height - 132
+        background: app.bg
+
+        Label {
+            text: 'Playback queue — ' + app.queue_label
+            x: 16
+            y: 10
+            width: queue_screen.width - 32
+            height: 26
+            color: app.text
+            font_size: 17
+            bold: true
+        }
+        Button {
+            text: 'Play all'
+            on_tap: app.play_queue_index(0)
+            x: 16
+            y: 42
+            width: 80
+            height: 28
+            background: app.accent_color
+            color: '#FFFFFF'
+            corner_radius: 5
+        }
+        Button {
+            text: 'Clear'
+            on_tap: app.clear_queue()
+            x: 104
+            y: 42
+            width: 80
+            height: 28
+            background: app.panel_alt
+            color: app.text
+            corner_radius: 5
+        }
+        Button {
+            text: 'Shuffle'
+            on_tap: app.toggle_shuffle()
+            x: 192
+            y: 42
+            width: 80
+            height: 28
+            background: app.panel_alt
+            color: app.text
+            corner_radius: 5
+        }
+        Scroll {
+            id: queue_list
+            x: 16
+            y: 80
+            width: queue_screen.width - 32
+            height: queue_screen.height - 96
+            background: app.panel_alt
+            corner_radius: 8
+            Repeater {
+                model: app.queue_rows
+                key: item.meta
+                Button {
+                    text: item.meta + '.  ' + item.title + '  —  ' + item.subtitle
+                    on_tap: app.play_queue_index(index)
+                    x: 8
+                    y: index * 42 + 6
+                    width: queue_list.width - 64
+                    height: 36
+                    background: item.playing ? app.selected_bg : app.panel
+                    color: app.text
+                    corner_radius: 6
+                }
+                Button {
+                    text: '✕'
+                    on_tap: app.remove_queue_item(index)
+                    x: queue_list.width - 50
+                    y: index * 42 + 9
+                    width: 36
+                    height: 30
+                    background: app.panel
+                    color: app.bad
+                    corner_radius: 6
+                }
+            }
+        }
+    }
+
+    // ---------- devices ----------
+    Rectangle {
+        id: devices_screen
+        hidden: app.nav != 'devices'
+        x: 204
+        y: 66
+        width: root.width - 220
+        height: root.height - 132
+        background: app.bg
+
+        Label {
+            text: 'UPnP / DLNA devices — renderer: ' + app.device_label
+            x: 16
+            y: 10
+            width: devices_screen.width - 32
+            height: 26
+            color: app.text
+            font_size: 17
+            bold: true
+        }
+        Button {
+            text: 'Rescan network'
+            on_tap: app.rescan()
+            x: 16
+            y: 44
+            width: 130
+            height: 30
+            background: app.accent_color
+            color: '#FFFFFF'
+            corner_radius: 6
+        }
+        Button {
+            text: 'Start local server'
+            on_tap: app.start_server()
+            x: 156
+            y: 44
+            width: 140
+            height: 30
+            background: app.panel_alt
+            color: app.text
+            corner_radius: 6
+        }
+        Scroll {
+            id: device_list
+            x: 16
+            y: 86
+            width: devices_screen.width - 32
+            height: devices_screen.height - 140
+            background: app.panel_alt
+            corner_radius: 8
+            Repeater {
+                model: app.device_rows
+                key: item.id
+                Button {
+                    text: item.name + '  [' + item.role + ']  ' + item.subtitle
+                    on_tap: app.select_renderer(item.id)
+                    x: 8
+                    y: index * 62 + 8
+                    width: device_list.width - 130
+                    height: 48
+                    background: item.selected ? app.selected_bg : app.panel
+                    color: app.text
+                    corner_radius: 6
+                }
+                Button {
+                    text: 'Use server'
+                    on_tap: app.select_server(item.id)
+                    x: device_list.width - 114
+                    y: index * 62 + 16
+                    width: 96
+                    height: 32
+                    background: app.panel
+                    color: app.accent_color
+                    corner_radius: 6
+                }
+            }
+        }
+        Label {
+            text: 'Last scan: ' + app.last_scan + '  ·  ' + app.status
+            x: 16
+            y: devices_screen.height - 34
+            width: devices_screen.width - 32
+            height: 20
+            color: app.muted
+            font_size: 11
+        }
+    }
+
+    // ---------- settings ----------
+    Rectangle {
+        id: settings_screen
+        hidden: app.nav != 'settings'
+        x: 204
+        y: 66
+        width: root.width - 220
+        height: root.height - 132
+        background: app.bg
+
+        Label {
+            text: 'Settings'
+            x: 16
+            y: 10
+            width: settings_screen.width - 32
+            height: 28
+            color: app.text
+            font_size: 18
+            bold: true
+        }
+        Label {
+            text: 'Theme'
+            x: 16
+            y: 48
+            width: 140
+            height: 22
+            color: app.muted
+            font_size: 13
+        }
+        Button {
+            text: 'Light'
+            on_tap: app.set_theme('light')
+            x: 160
+            y: 44
+            width: 80
+            height: 28
+            background: app.settings.dark_theme ? app.panel_alt : app.selected_bg
+            color: app.text
+            corner_radius: 5
+        }
+        Button {
+            text: 'Dark'
+            on_tap: app.set_theme('dark')
+            x: 248
+            y: 44
+            width: 80
+            height: 28
+            background: app.settings.dark_theme ? app.selected_bg : app.panel_alt
+            color: app.text
+            corner_radius: 5
+        }
+        Button {
+            text: 'System'
+            on_tap: app.set_theme('system')
+            x: 336
+            y: 44
+            width: 80
+            height: 28
+            background: app.panel_alt
+            color: app.text
+            corner_radius: 5
+        }
+        Label {
+            text: 'Discovery interval (seconds)'
+            x: 16
+            y: 88
+            width: 200
+            height: 22
+            color: app.muted
+            font_size: 13
+        }
+        Button {
+            text: '1'
+            on_tap: app.set_discovery(1)
+            x: 220
+            y: 86
+            width: 44
+            height: 28
+            background: app.panel_alt
+            color: app.text
+            corner_radius: 5
+        }
+        Button {
+            text: '3'
+            on_tap: app.set_discovery(3)
+            x: 272
+            y: 86
+            width: 44
+            height: 28
+            background: app.panel_alt
+            color: app.text
+            corner_radius: 5
+        }
+        Button {
+            text: '10'
+            on_tap: app.set_discovery(10)
+            x: 324
+            y: 86
+            width: 44
+            height: 28
+            background: app.panel_alt
+            color: app.text
+            corner_radius: 5
+        }
+        Label {
+            text: 'Features'
+            x: 16
+            y: 136
+            width: 160
+            height: 22
+            color: app.muted
+            font_size: 13
+        }
+        Button {
+            text: app.settings.auto_discover ? 'Auto-discover: ON' : 'Auto-discover: OFF'
+            on_tap: app.toggle_setting('auto_discover')
+            x: 16
+            y: 166
+            width: 190
+            height: 30
+            background: app.panel_alt
+            color: app.text
+            corner_radius: 5
+        }
+        Button {
+            text: app.settings.mock_fallback ? 'Demo fallback: ON' : 'Demo fallback: OFF'
+            on_tap: app.toggle_setting('mock_fallback')
+            x: 214
+            y: 166
+            width: 190
+            height: 30
+            background: app.panel_alt
+            color: app.text
+            corner_radius: 5
+        }
+        Button {
+            text: app.settings.renderer_mode ? 'Renderer mode: ON' : 'Renderer mode: OFF'
+            on_tap: app.toggle_setting('renderer_mode')
+            x: 412
+            y: 166
+            width: 190
+            height: 30
+            background: app.panel_alt
+            color: app.text
+            corner_radius: 5
+        }
+        Button {
+            text: app.settings.server_mode ? 'Server mode: ON' : 'Server mode: OFF'
+            on_tap: app.toggle_setting('server_mode')
+            x: 610
+            y: 166
+            width: 190
+            height: 30
+            background: app.panel_alt
+            color: app.text
+            corner_radius: 5
+        }
+        Button {
+            text: app.settings.transcode ? 'Transcoding: ON' : 'Transcoding: OFF'
+            on_tap: app.toggle_setting('transcode')
+            x: 16
+            y: 206
+            width: 190
+            height: 30
+            background: app.panel_alt
+            color: app.text
+            corner_radius: 5
+        }
+        Label {
+            text: 'Storage: ' + app.settings_path
+            x: 16
+            y: 260
+            width: settings_screen.width - 32
+            height: 22
+            color: app.muted
+            font_size: 11
+        }
+        Label {
+            text: 'V + ui2 · cross-platform DLNA controller · local renderer, queue, search, themes'
+            x: 16
+            y: settings_screen.height - 40
+            width: settings_screen.width - 32
+            height: 22
+            color: app.muted
+            font_size: 11
+        }
+    }
+
+    // ---------- bottom transport bar ----------
+    Rectangle {
+        id: bottom
+        x: 0
+        y: root.height - 66
+        width: root.width
+        height: 66
+        background: app.panel
+        corner_radius: 0
+
+        Label {
+            text: app.now_title
+            x: 16
+            y: 8
+            width: 300
+            height: 22
+            color: app.text
+            font_size: 14
+            bold: true
+        }
+        Label {
+            text: app.progress_label
+            x: 16
+            y: 32
+            width: 300
+            height: 18
+            color: app.muted
+            font_size: 11
+        }
+        Button {
+            text: '◀◀'
+            on_tap: app.previous()
+            x: 340
+            y: 16
+            width: 56
+            height: 34
+            background: app.panel_alt
+            color: app.text
+            corner_radius: 6
+            font_size: 14
+        }
+        Button {
+            text: app.playback.state == 'playing' ? 'Pause' : 'Play'
+            on_tap: app.toggle_play()
+            x: 404
+            y: 16
+            width: 82
+            height: 34
+            background: app.accent_color
+            color: '#FFFFFF'
+            corner_radius: 6
+        }
+        Button {
+            text: '▶▶'
+            on_tap: app.next()
+            x: 494
+            y: 16
+            width: 56
+            height: 34
+            background: app.panel_alt
+            color: app.text
+            corner_radius: 6
+            font_size: 14
+        }
+        Button {
+            text: 'Now playing'
+            on_tap: app.set_nav('now')
+            x: 576
+            y: 16
+            width: 110
+            height: 34
+            background: app.panel_alt
+            color: app.text
+            corner_radius: 6
+            font_size: 12
+        }
+        Button {
+            text: 'Queue (' + app.queue_label + ')'
+            on_tap: app.set_nav('queue')
+            x: 694
+            y: 16
+            width: 170
+            height: 34
+            background: app.panel_alt
+            color: app.text
+            corner_radius: 6
+            font_size: 12
+        }
+        Button {
+            text: '−'
+            on_tap: app.volume_delta(-5)
+            x: 880
+            y: 16
+            width: 40
+            height: 34
+            background: app.panel_alt
+            color: app.text
+            corner_radius: 6
+            font_size: 16
+        }
+        Label {
+            text: app.volume_label
+            x: 928
+            y: 23
+            width: 50
+            height: 22
+            color: app.text
+            font_size: 12
+            align: center
+        }
+        Button {
+            text: '+'
+            on_tap: app.volume_delta(5)
+            x: 986
+            y: 16
+            width: 40
+            height: 34
+            background: app.panel_alt
+            color: app.text
+            corner_radius: 6
+            font_size: 16
+        }
+        Button {
+            text: 'Settings'
+            on_tap: app.set_nav('settings')
+            x: root.width - 96
+            y: 16
+            width: 82
+            height: 34
+            background: app.panel_alt
+            color: app.text
+            corner_radius: 6
+            font_size: 12
+        }
+    }
+}

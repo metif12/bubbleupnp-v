@@ -1,0 +1,23 @@
+# Build outputs
+bubbleupnp-v
+bubbleupnp-v.exe
+bubbleupnp-v-*
+*.o
+*.a
+*.so
+*.dll
+*.dylib
+
+# Local run artefacts
+run_out.log
+run_err.log
+screenshot.png
+window.png
+*.png.bak
+
+# Editors / OS
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
+.DS_Store
