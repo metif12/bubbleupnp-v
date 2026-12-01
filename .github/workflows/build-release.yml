@@ -49,6 +49,10 @@ jobs:
           mkdir -p "$HOME/.vmodules"
           git clone --depth 1 https://github.com/vlang/ui2.git "$HOME/.vmodules/ui2"
           git -C "$HOME/.vmodules/ui2" log -1 --oneline
+      - name: Install Linux graphics dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libx11-dev libxcursor-dev libxi-dev libxrandr-dev libxinerama-dev libgl1-mesa-dev libasound2-dev
       - name: Run tests
         run: v test .
 
