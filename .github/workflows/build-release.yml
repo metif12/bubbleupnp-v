@@ -83,7 +83,7 @@ jobs:
           - os: ubuntu-latest
             name: android-arm64
             output: bubbleupnp-v-android-arm64
-            command: 'CFLAGS="-DSOKOL_GLES3" v -enable-globals -gc none -os android -arch arm64 -cc "$ANDROID_CC" -d ui2_custom_rendering -o bubbleupnp-v-android-arm64 .'
+            command: 'CFLAGS="-DSOKOL_GLES3" LDFLAGS="-L$PWD -lGLESv2 -lEGL" v -enable-globals -gc none -os android -arch arm64 -cc "$ANDROID_CC" -d ui2_custom_rendering -o bubbleupnp-v-android-arm64 .'
             apt: false
     steps:
       - uses: actions/checkout@v4
@@ -127,6 +127,9 @@ jobs:
           # ui2 HEAD still uses the removed `uint()` cast in its Android font path.
           sed -i 's/uint(buf.len - done)/u32(buf.len - done)/' "$HOME/.vmodules/ui2/ui/font_android.c.v"
           sed -i 's/g_gg_app\.scheduler\.invalidate(\.paint)/request_refresh()/' "$HOME/.vmodules/ui2/ui/file_dialog_android.c.v"
+          # Bionic has pthread built in; V still adds -lpthread, so provide an empty archive.
+          ar rcs libpthread.a
+          echo "LDFLAGS=-L$PWD -lGLESv2 -lEGL" >> "$GITHUB_ENV"
       - name: Build
         env:
           ANDROID_CC: ${{ env.ANDROID_CC }}
