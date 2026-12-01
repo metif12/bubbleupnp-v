@@ -14,6 +14,9 @@ concurrency:
   group: build-release-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  GH_TOKEN: ${{ github.token }}
+
 jobs:
   test:
     name: Test (unit suite)
@@ -26,7 +29,7 @@ jobs:
       - name: Install latest stable V (prebuilt release zip)
         run: |
           set -euo pipefail
-          V_VERSION=$(curl -fsSL https://api.github.com/repos/vlang/v/releases/latest | jq -r .tag_name)
+          V_VERSION=$(gh api repos/vlang/v/releases/latest --jq .tag_name)
           echo "Latest V release: $V_VERSION"
           echo "V_VERSION=$V_VERSION" >> "$GITHUB_ENV"
           case "${{ runner.os }}" in
@@ -87,7 +90,7 @@ jobs:
       - name: Install latest stable V (prebuilt release zip)
         run: |
           set -euo pipefail
-          V_VERSION=$(curl -fsSL https://api.github.com/repos/vlang/v/releases/latest | jq -r .tag_name)
+          V_VERSION=$(gh api repos/vlang/v/releases/latest --jq .tag_name)
           echo "Latest V release: $V_VERSION"
           echo "V_VERSION=$V_VERSION" >> "$GITHUB_ENV"
           case "${{ runner.os }}" in
