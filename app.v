@@ -1,7 +1,6 @@
 module main
 
 import os
-import json2
 import time
 
 pub struct ViewState {
@@ -115,15 +114,53 @@ pub fn config_path() string {
 	return os.join_path(dir, 'settings.json')
 }
 
+// Settings are stored as simple `key=value` lines. This avoids depending on
+// json2 (not present in the official V 0.5.2 release) or json (removed in the
+// development compiler), so one source tree builds with both toolchains.
+fn setting_bool(value string) bool {
+	return value == 'true' || value == '1'
+}
+
 pub fn (mut app BubbleApp) load_settings() {
 	data := os.read_file(app.settings_path) or { return }
-	loaded := json2.decode[Settings](data) or { return }
-	app.settings = loaded
+	for line in data.split('\n') {
+		parts := line.split('=')
+		if parts.len < 2 {
+			continue
+		}
+		key := parts[0].trim(' ')
+		value := parts[1..].join('=').trim(' ')
+		match key {
+			'dark_theme' { app.settings.dark_theme = setting_bool(value) }
+			'accent' { app.settings.accent = value }
+			'auto_discover' { app.settings.auto_discover = setting_bool(value) }
+			'discovery_seconds' { app.settings.discovery_seconds = value.int() }
+			'renderer_mode' { app.settings.renderer_mode = setting_bool(value) }
+			'server_mode' { app.settings.server_mode = setting_bool(value) }
+			'mock_fallback' { app.settings.mock_fallback = setting_bool(value) }
+			'transcode' { app.settings.transcode = setting_bool(value) }
+			'theme_name' { app.settings.theme_name = value }
+			'language' { app.settings.language = value }
+			else {}
+		}
+	}
 }
 
 pub fn (mut app BubbleApp) save_settings() {
-	data := json2.encode(app.settings, escape_unicode: true, time_as_unix: true)
-	os.write_file(app.settings_path, data) or {
+	s := app.settings
+	lines := [
+		'dark_theme=${s.dark_theme}',
+		'accent=${s.accent}',
+		'auto_discover=${s.auto_discover}',
+		'discovery_seconds=${s.discovery_seconds}',
+		'renderer_mode=${s.renderer_mode}',
+		'server_mode=${s.server_mode}',
+		'mock_fallback=${s.mock_fallback}',
+		'transcode=${s.transcode}',
+		'theme_name=${s.theme_name}',
+		'language=${s.language}',
+	]
+	os.write_file(app.settings_path, lines.join('\n') + '\n') or {
 		app.status = 'Could not save settings'
 	}
 }

@@ -39,8 +39,14 @@ Requirements: V 0.5.2+ and the ui2 module in `~/.vmodules/ui2` (or a sibling
 `ui2` checkout, which V resolves automatically).
 
 ```sh
-git clone https://github.com/vlang/ui ~/.vmodules/ui2
+# ui2 (the module is named `ui2`; upstream vlang/ui is the older `ui` module)
+git clone https://github.com/metif12/ui2.git ~/.vmodules/ui2
+git -C ~/.vmodules/ui2 checkout --detach 9e4344ef8eebff986b70be79501f932bf086d0da
 ```
+
+The source also builds with the latest official V release zip; no `json2`
+dependency is used, and CI resolves and downloads the latest stable V release
+at run time.
 
 ```sh
 # Windows / Linux / BSD / macOS with the custom renderer (one codebase)

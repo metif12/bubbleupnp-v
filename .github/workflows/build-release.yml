@@ -14,9 +14,6 @@ concurrency:
   group: build-release-${{ github.ref }}
   cancel-in-progress: true
 
-env:
-  V_VERSION: '0.5.2'
-
 jobs:
   test:
     name: Test (unit suite)
@@ -26,9 +23,12 @@ jobs:
         shell: bash
     steps:
       - uses: actions/checkout@v4
-      - name: Install V ${{ env.V_VERSION }} (prebuilt release zip)
+      - name: Install latest stable V (prebuilt release zip)
         run: |
           set -euo pipefail
+          V_VERSION=$(curl -fsSL https://api.github.com/repos/vlang/v/releases/latest | jq -r .tag_name)
+          echo "Latest V release: $V_VERSION"
+          echo "V_VERSION=$V_VERSION" >> "$GITHUB_ENV"
           case "${{ runner.os }}" in
             Linux) asset=v_linux.zip ;;
             Windows) asset=v_windows.zip ;;
@@ -47,7 +47,8 @@ jobs:
       - name: Install ui2 module
         run: |
           mkdir -p "$HOME/.vmodules"
-          git clone --depth 1 https://github.com/vlang/ui.git "$HOME/.vmodules/ui2"
+          git clone https://github.com/metif12/ui2.git "$HOME/.vmodules/ui2"
+          git -C "$HOME/.vmodules/ui2" checkout --detach 9e4344ef8eebff986b70be79501f932bf086d0da
       - name: Run tests
         run: v test .
 
@@ -79,9 +80,12 @@ jobs:
             apt: false
     steps:
       - uses: actions/checkout@v4
-      - name: Install V ${{ env.V_VERSION }} (prebuilt release zip)
+      - name: Install latest stable V (prebuilt release zip)
         run: |
           set -euo pipefail
+          V_VERSION=$(curl -fsSL https://api.github.com/repos/vlang/v/releases/latest | jq -r .tag_name)
+          echo "Latest V release: $V_VERSION"
+          echo "V_VERSION=$V_VERSION" >> "$GITHUB_ENV"
           case "${{ runner.os }}" in
             Linux) asset=v_linux.zip ;;
             Windows) asset=v_windows.zip ;;
@@ -100,7 +104,8 @@ jobs:
       - name: Install ui2 module
         run: |
           mkdir -p "$HOME/.vmodules"
-          git clone --depth 1 https://github.com/vlang/ui.git "$HOME/.vmodules/ui2"
+          git clone https://github.com/metif12/ui2.git "$HOME/.vmodules/ui2"
+          git -C "$HOME/.vmodules/ui2" checkout --detach 9e4344ef8eebff986b70be79501f932bf086d0da
       - name: Install Linux graphics dependencies
         if: matrix.apt
         run: |
@@ -143,7 +148,7 @@ jobs:
           generate_release_notes: true
           fail_on_unmatched_files: true
           body: |
-            Cross-platform BubbleUPnP-style controller built from source with V ${{ env.V_VERSION }} + ui2.
+            Cross-platform BubbleUPnP-style controller built from source with the latest stable V compiler + ui2.
 
             Assets:
             - `bubbleupnp-v-linux-amd64` — native Linux binary with the custom gg renderer.
