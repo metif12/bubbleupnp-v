@@ -19,10 +19,10 @@ native-macos:
 # platform SDK/NDK installed; they are kept explicit rather than pretending a
 # desktop C binary is a mobile package.
 android:
-	v -os android -arch arm64 -cc "$(ANDROID_CC)" -d ui2_custom_rendering -o bubbleupnp-v-android-arm64 .
+	v -enable-globals -gc none -os android -arch arm64 -cc "$(ANDROID_CC)" -d ui2_custom_rendering -o bubbleupnp-v-android-arm64 .
 
 ios:
-	v -os ios -arch arm64 -o bubbleupnp-v-ios .
+	v -enable-globals -os ios -arch arm64 -o bubbleupnp-v-ios .
 
 test:
 	v -enable-globals test .
