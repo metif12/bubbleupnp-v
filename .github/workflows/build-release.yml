@@ -123,6 +123,7 @@ jobs:
           echo "ANDROID_CC=$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android24-clang" >> "$GITHUB_ENV"
           # ui2 HEAD still uses the removed `uint()` cast in its Android font path.
           sed -i 's/uint(buf.len - done)/u32(buf.len - done)/' "$HOME/.vmodules/ui2/ui/font_android.c.v"
+          sed -i 's/g_gg_app\.scheduler\.invalidate(\.paint)/request_refresh()/' "$HOME/.vmodules/ui2/ui/file_dialog_android.c.v"
       - name: Build
         env:
           ANDROID_CC: ${{ env.ANDROID_CC }}
