@@ -54,7 +54,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y libx11-dev libxcursor-dev libxi-dev libxrandr-dev libxinerama-dev libgl1-mesa-dev libasound2-dev
       - name: Run tests
-        run: v test .
+        run: v -enable-globals test .
 
   build:
     name: Build ${{ matrix.name }}
@@ -70,17 +70,17 @@ jobs:
           - os: ubuntu-latest
             name: linux-amd64
             output: bubbleupnp-v-linux-amd64
-            command: v -d ui2_custom_rendering -o bubbleupnp-v-linux-amd64 .
+            command: v -enable-globals -d ui2_custom_rendering -o bubbleupnp-v-linux-amd64 .
             apt: true
           - os: windows-latest
             name: windows-amd64
             output: bubbleupnp-v-windows-amd64.exe
-            command: v -d ui2_custom_rendering -o bubbleupnp-v-windows-amd64.exe .
+            command: v -enable-globals -d ui2_custom_rendering -o bubbleupnp-v-windows-amd64.exe .
             apt: false
           - os: ubuntu-latest
             name: android-arm64
             output: bubbleupnp-v-android-arm64
-            command: v -os android -arch arm64 -cc "$ANDROID_CC" -d ui2_custom_rendering -o bubbleupnp-v-android-arm64 .
+            command: v -enable-globals -os android -arch arm64 -cc "$ANDROID_CC" -d ui2_custom_rendering -o bubbleupnp-v-android-arm64 .
             apt: false
     steps:
       - uses: actions/checkout@v4
@@ -121,6 +121,8 @@ jobs:
           NDK="${ANDROID_NDK_HOME:-$ANDROID_NDK_LATEST_HOME}"
           echo "Using NDK: $NDK"
           echo "ANDROID_CC=$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android24-clang" >> "$GITHUB_ENV"
+          # ui2 HEAD still uses the removed `uint()` cast in its Android font path.
+          sed -i 's/uint(buf.len - done)/u32(buf.len - done)/' "$HOME/.vmodules/ui2/ui/font_android.c.v"
       - name: Build
         env:
           ANDROID_CC: ${{ env.ANDROID_CC }}

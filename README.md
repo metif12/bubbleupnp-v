@@ -45,18 +45,20 @@ git clone --depth 1 https://github.com/vlang/ui2.git ~/.vmodules/ui2
 
 The source also builds with the latest official V release zip; no `json2`
 dependency is used, and CI resolves and downloads the latest stable V release
-at run time.
+at run time. ui2 HEAD uses an internal global, hence `-enable-globals` in every
+command; CI additionally patches ui2's Android font path where it still calls
+the removed `uint()` builtin.
 
 ```sh
 # Windows / Linux / BSD / macOS with the custom renderer (one codebase)
-v -d ui2_custom_rendering -o bubbleupnp-v .      # Linux/macOS/BSD
-v -d ui2_custom_rendering -o bubbleupnp-v.exe .  # Windows
+v -enable-globals -d ui2_custom_rendering -o bubbleupnp-v .      # Linux/macOS/BSD
+v -enable-globals -d ui2_custom_rendering -o bubbleupnp-v.exe .  # Windows
 
 # macOS with native AppKit widgets (optional, more native look)
-v -o bubbleupnp-v .
+v -enable-globals -o bubbleupnp-v .
 
 # Run directly
-v -d ui2_custom_rendering run .
+v -enable-globals -d ui2_custom_rendering run .
 ```
 
 `make windows`, `make linux`, `make macos`, `make native-macos`,
