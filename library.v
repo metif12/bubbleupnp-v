@@ -13,6 +13,7 @@ pub struct MediaSource {
 		device  string
 }
 
+@[heap]
 pub struct Library {
 	pub mut:
 		sources  []MediaSource

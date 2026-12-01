@@ -44,7 +44,7 @@ jobs:
             unzip -q -o v-release.zip -d "$HOME"
           fi
           echo "$HOME/v" >> "$GITHUB_PATH"
-      - name: Install ui2 module
+      - name: Install ui2 HEAD
         run: |
           mkdir -p "$HOME/.vmodules"
           git clone --depth 1 https://github.com/vlang/ui2.git "$HOME/.vmodules/ui2"
@@ -101,7 +101,7 @@ jobs:
             unzip -q -o v-release.zip -d "$HOME"
           fi
           echo "$HOME/v" >> "$GITHUB_PATH"
-      - name: Install ui2 module
+      - name: Install ui2 HEAD
         run: |
           mkdir -p "$HOME/.vmodules"
           git clone --depth 1 https://github.com/vlang/ui2.git "$HOME/.vmodules/ui2"

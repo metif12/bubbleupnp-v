@@ -62,7 +62,7 @@ fn mime_for(path string) string {
 	return 'image/jpeg'
 }
 
-fn (mut server LocalServer) handle(conn &net.TcpConn) {
+fn (mut server LocalServer) handle(mut conn &net.TcpConn) {
 	mut buf := []u8{len: 16384}
 	n := conn.read(mut buf) or { return }
 	if n <= 0 {
@@ -156,7 +156,7 @@ fn (mut server LocalServer) handle(conn &net.TcpConn) {
 }
 
 fn (mut server LocalServer) serve() {
-	listener := net.listen_tcp(.ip, '0.0.0.0:${server.port}', net.ListenOptions{}) or {
+	mut listener := net.listen_tcp(.ip, '0.0.0.0:${server.port}', net.ListenOptions{}) or {
 		server.running = false
 		return
 	}
@@ -164,8 +164,8 @@ fn (mut server LocalServer) serve() {
 		listener.close() or {}
 	}
 	for {
-		conn := listener.accept() or { break }
-		spawn server.handle(conn)
+		mut conn := listener.accept() or { break }
+		spawn server.handle(mut conn)
 	}
 }
 

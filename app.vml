@@ -1,6 +1,6 @@
 Screen {
     id: root
-    background: app.bg
+    background: app.state.bg
 
     // ---------- top bar ----------
     Rectangle {
@@ -9,7 +9,7 @@ Screen {
         y: 0
         width: root.width
         height: 60
-        background: app.panel
+        background: app.state.panel
         corner_radius: 0
 
         Label {
@@ -18,30 +18,30 @@ Screen {
             y: 6
             width: 300
             height: 24
-            color: app.text
+            color: app.state.text
             font_size: 18
             bold: true
         }
         Label {
-            text: app.status
+            text: app.state.status
             x: 16
             y: 31
             width: 300
             height: 20
-            color: app.muted
+            color: app.state.muted
             font_size: 11
         }
         TextField {
             id: search
-            bind.text: app.search_query
-            on_change: app.search_changed(app.search_query)
+            bind.text: app.state.search_query
+            on_change: app.search_changed(app.state.search_query)
             placeholder: 'Search library...'
             x: 330
             y: 14
             width: 250
             height: 32
-            background: app.bg
-            color: app.text
+            background: app.state.bg
+            color: app.state.text
             corner_radius: 6
             font_size: 13
         }
@@ -52,19 +52,19 @@ Screen {
             y: 14
             width: 76
             height: 32
-            background: app.accent_color
+            background: app.state.accent_color
             color: '#FFFFFF'
             corner_radius: 6
         }
         Button {
-            text: app.settings.dark_theme ? 'Light' : 'Dark'
+            text: app.state.settings.dark_theme ? 'Light' : 'Dark'
             on_tap: app.toggle_theme()
             x: 676
             y: 14
             width: 76
             height: 32
-            background: app.panel_alt
-            color: app.text
+            background: app.state.panel_alt
+            color: app.state.text
             corner_radius: 6
         }
         Button {
@@ -74,41 +74,41 @@ Screen {
             y: 14
             width: 76
             height: 32
-            background: app.panel_alt
-            color: app.text
+            background: app.state.panel_alt
+            color: app.state.text
             corner_radius: 6
         }
         TextField {
             id: import_path
-            bind.text: app.import_path
+            bind.text: app.state.import_path
             placeholder: 'Local folder path'
             x: 846
             y: 14
             width: 220
             height: 32
-            background: app.bg
-            color: app.text
+            background: app.state.bg
+            color: app.state.text
             corner_radius: 6
             font_size: 12
         }
         Button {
             text: 'Import'
-            on_tap: app.import_local(app.import_path)
+            on_tap: app.import_local(app.state.import_path)
             x: 1074
             y: 14
             width: 70
             height: 32
-            background: app.panel_alt
-            color: app.text
+            background: app.state.panel_alt
+            color: app.state.text
             corner_radius: 6
         }
         Label {
-            text: app.clock
+            text: app.state.clock
             x: root.width - 30
             y: 18
             width: 28
             height: 20
-            color: app.muted
+            color: app.state.muted
             font_size: 11
             align: center
         }
@@ -121,7 +121,7 @@ Screen {
         y: 66
         width: 196
         height: root.height - 132
-        background: app.panel
+        background: app.state.panel
         corner_radius: 0
 
         Label {
@@ -130,12 +130,12 @@ Screen {
             y: 10
             width: 172
             height: 18
-            color: app.muted
+            color: app.state.muted
             font_size: 11
             bold: true
         }
         Repeater {
-            model: app.nav_rows
+            model: app.state.nav_rows
             key: item.id
             Button {
                 text: item.glyph + '  ' + item.name
@@ -145,8 +145,8 @@ Screen {
                 y: 32 + index * 38
                 width: 176
                 height: 32
-                background: item.selected ? app.selected_bg : app.panel
-                color: app.text
+                background: item.selected ? app.state.selected_bg : app.state.panel
+                color: app.state.text
                 corner_radius: 6
                 font_size: 13
             }
@@ -157,12 +157,12 @@ Screen {
             y: 248
             width: 172
             height: 18
-            color: app.muted
+            color: app.state.muted
             font_size: 11
             bold: true
         }
         Repeater {
-            model: app.source_rows
+            model: app.state.source_rows
             key: item.id
             Button {
                 text: item.glyph + '  ' + item.name
@@ -172,8 +172,8 @@ Screen {
                 y: 270 + index * 36
                 width: 176
                 height: 30
-                background: item.selected ? app.selected_bg : app.panel
-                color: app.text
+                background: item.selected ? app.state.selected_bg : app.state.panel
+                color: app.state.text
                 corner_radius: 6
                 font_size: 12
             }
@@ -185,8 +185,8 @@ Screen {
             y: root.height - 144
             width: 176
             height: 30
-            background: app.panel_alt
-            color: app.text
+            background: app.state.panel_alt
+            color: app.state.text
             corner_radius: 6
             font_size: 12
         }
@@ -195,21 +195,21 @@ Screen {
     // ---------- browse ----------
     Rectangle {
         id: browse
-        hidden: app.nav != 'browse'
+        hidden: app.state.nav != 'browse'
         x: 204
         y: 66
         width: root.width - 220
         height: root.height - 132
-        background: app.bg
+        background: app.state.bg
         corner_radius: 0
 
         Label {
-            text: app.breadcrumb
+            text: app.state.breadcrumb
             x: 16
             y: 8
             width: browse.width - 32
             height: 26
-            color: app.text
+            color: app.state.text
             font_size: 17
             bold: true
         }
@@ -220,8 +220,8 @@ Screen {
             y: 40
             width: 64
             height: 26
-            background: app.filter_kind == 'all' ? app.selected_bg : app.panel_alt
-            color: app.text
+            background: app.state.filter_kind == 'all' ? app.state.selected_bg : app.state.panel_alt
+            color: app.state.text
             corner_radius: 5
             font_size: 12
         }
@@ -232,8 +232,8 @@ Screen {
             y: 40
             width: 64
             height: 26
-            background: app.filter_kind == 'music' ? app.selected_bg : app.panel_alt
-            color: app.text
+            background: app.state.filter_kind == 'music' ? app.state.selected_bg : app.state.panel_alt
+            color: app.state.text
             corner_radius: 5
             font_size: 12
         }
@@ -244,8 +244,8 @@ Screen {
             y: 40
             width: 64
             height: 26
-            background: app.filter_kind == 'video' ? app.selected_bg : app.panel_alt
-            color: app.text
+            background: app.state.filter_kind == 'video' ? app.state.selected_bg : app.state.panel_alt
+            color: app.state.text
             corner_radius: 5
             font_size: 12
         }
@@ -256,8 +256,8 @@ Screen {
             y: 40
             width: 64
             height: 26
-            background: app.filter_kind == 'photo' ? app.selected_bg : app.panel_alt
-            color: app.text
+            background: app.state.filter_kind == 'photo' ? app.state.selected_bg : app.state.panel_alt
+            color: app.state.text
             corner_radius: 5
             font_size: 12
         }
@@ -268,8 +268,8 @@ Screen {
             y: 40
             width: 70
             height: 26
-            background: app.filter_kind == 'folders' ? app.selected_bg : app.panel_alt
-            color: app.text
+            background: app.state.filter_kind == 'folders' ? app.state.selected_bg : app.state.panel_alt
+            color: app.state.text
             corner_radius: 5
             font_size: 12
         }
@@ -280,8 +280,8 @@ Screen {
             y: 74
             width: 60
             height: 28
-            background: app.panel
-            color: app.text
+            background: app.state.panel
+            color: app.state.text
             corner_radius: 5
         }
         Button {
@@ -291,8 +291,8 @@ Screen {
             y: 74
             width: 64
             height: 28
-            background: app.panel
-            color: app.text
+            background: app.state.panel
+            color: app.state.text
             corner_radius: 5
         }
         Button {
@@ -302,7 +302,7 @@ Screen {
             y: 74
             width: 82
             height: 28
-            background: app.accent_color
+            background: app.state.accent_color
             color: '#FFFFFF'
             corner_radius: 5
         }
@@ -313,8 +313,8 @@ Screen {
             y: 74
             width: 96
             height: 28
-            background: app.panel
-            color: app.text
+            background: app.state.panel
+            color: app.state.text
             corner_radius: 5
         }
         Button {
@@ -324,8 +324,8 @@ Screen {
             y: 74
             width: 120
             height: 28
-            background: app.panel
-            color: app.text
+            background: app.state.panel
+            color: app.state.text
             corner_radius: 5
         }
         Scroll {
@@ -334,11 +334,11 @@ Screen {
             y: 112
             width: browse.width - 32
             height: browse.height - 126
-            background: app.panel_alt
+            background: app.state.panel_alt
             corner_radius: 8
 
             Repeater {
-                model: app.item_rows
+                model: app.state.item_rows
                 key: item.id
                 Button {
                     text: item.glyph + '  ' + item.title + '    ' + item.meta
@@ -348,8 +348,8 @@ Screen {
                     y: index * 46 + 6
                     width: browse_list.width - 108
                     height: 40
-                    background: item.selected ? app.selected_bg : app.panel
-                    color: app.text
+                    background: item.selected ? app.state.selected_bg : app.state.panel
+                    color: app.state.text
                     corner_radius: 6
                     font_size: 13
                 }
@@ -360,8 +360,8 @@ Screen {
                     y: index * 46 + 10
                     width: 36
                     height: 32
-                    background: app.panel
-                    color: app.accent_color
+                    background: app.state.panel
+                    color: app.state.accent_color
                     corner_radius: 6
                     font_size: 16
                 }
@@ -372,8 +372,8 @@ Screen {
                     y: index * 46 + 10
                     width: 36
                     height: 32
-                    background: app.panel
-                    color: app.accent_color
+                    background: app.state.panel
+                    color: app.state.accent_color
                     corner_radius: 6
                     font_size: 16
                 }
@@ -384,20 +384,20 @@ Screen {
     // ---------- search results ----------
     Rectangle {
         id: search_screen
-        hidden: app.nav != 'search'
+        hidden: app.state.nav != 'search'
         x: 204
         y: 66
         width: root.width - 220
         height: root.height - 132
-        background: app.bg
+        background: app.state.bg
 
         Label {
-            text: 'Search results for: ' + app.search_query
+            text: 'Search results for: ' + app.state.search_query
             x: 16
             y: 10
             width: search_screen.width - 32
             height: 28
-            color: app.text
+            color: app.state.text
             font_size: 17
             bold: true
         }
@@ -407,10 +407,10 @@ Screen {
             y: 46
             width: search_screen.width - 32
             height: search_screen.height - 60
-            background: app.panel_alt
+            background: app.state.panel_alt
             corner_radius: 8
             Repeater {
-                model: app.search_results
+                model: app.state.search_results
                 key: item.id
                 Button {
                     text: item.title + '  —  ' + item.artist
@@ -419,8 +419,8 @@ Screen {
                     y: index * 40 + 6
                     width: search_list.width - 24
                     height: 34
-                    background: app.panel
-                    color: app.text
+                    background: app.state.panel
+                    color: app.state.text
                     corner_radius: 6
                 }
             }
@@ -430,12 +430,12 @@ Screen {
     // ---------- now playing ----------
     Rectangle {
         id: now_screen
-        hidden: app.nav != 'now'
+        hidden: app.state.nav != 'now'
         x: 204
         y: 66
         width: root.width - 220
         height: root.height - 132
-        background: app.bg
+        background: app.state.bg
 
         Rectangle {
             text: ''
@@ -443,7 +443,7 @@ Screen {
             y: 24
             width: 190
             height: 190
-            background: app.panel_alt
+            background: app.state.panel_alt
             corner_radius: 12
         }
         Label {
@@ -452,36 +452,36 @@ Screen {
             y: 62
             width: 96
             height: 110
-            color: app.accent_color
+            color: app.state.accent_color
             font_size: 72
             align: center
         }
         Label {
-            text: app.now_title
+            text: app.state.now_title
             x: 240
             y: 26
             width: now_screen.width - 260
             height: 30
-            color: app.text
+            color: app.state.text
             font_size: 23
             bold: true
         }
         Label {
-            text: app.now_subtitle
+            text: app.state.now_subtitle
             x: 240
             y: 60
             width: now_screen.width - 260
             height: 24
-            color: app.muted
+            color: app.state.muted
             font_size: 14
         }
         Label {
-            text: app.progress_label
+            text: app.state.progress_label
             x: 240
             y: 94
             width: 200
             height: 22
-            color: app.text
+            color: app.state.text
             font_size: 13
         }
         Button {
@@ -491,8 +491,8 @@ Screen {
             y: 122
             width: 72
             height: 26
-            background: app.panel_alt
-            color: app.text
+            background: app.state.panel_alt
+            color: app.state.text
             corner_radius: 5
         }
         Button {
@@ -502,8 +502,8 @@ Screen {
             y: 122
             width: 72
             height: 26
-            background: app.panel_alt
-            color: app.text
+            background: app.state.panel_alt
+            color: app.state.text
             corner_radius: 5
         }
         Button {
@@ -513,19 +513,19 @@ Screen {
             y: 158
             width: 68
             height: 40
-            background: app.panel
-            color: app.text
+            background: app.state.panel
+            color: app.state.text
             corner_radius: 6
             font_size: 16
         }
         Button {
-            text: app.playback.state == 'playing' ? '❚❚ Pause' : '▶ Play'
+            text: app.state.playback.state == 'playing' ? '❚❚ Pause' : '▶ Play'
             on_tap: app.toggle_play()
             x: 316
             y: 158
             width: 110
             height: 40
-            background: app.accent_color
+            background: app.state.accent_color
             color: '#FFFFFF'
             corner_radius: 6
         }
@@ -536,8 +536,8 @@ Screen {
             y: 158
             width: 60
             height: 40
-            background: app.panel
-            color: app.text
+            background: app.state.panel
+            color: app.state.text
             corner_radius: 6
             font_size: 16
         }
@@ -548,8 +548,8 @@ Screen {
             y: 158
             width: 68
             height: 40
-            background: app.panel
-            color: app.text
+            background: app.state.panel
+            color: app.state.text
             corner_radius: 6
             font_size: 16
         }
@@ -560,8 +560,8 @@ Screen {
             y: 210
             width: 86
             height: 28
-            background: app.queue.shuffle ? app.selected_bg : app.panel_alt
-            color: app.text
+            background: app.state.queue.shuffle ? app.state.selected_bg : app.state.panel_alt
+            color: app.state.text
             corner_radius: 5
         }
         Button {
@@ -571,8 +571,8 @@ Screen {
             y: 210
             width: 86
             height: 28
-            background: app.queue.repeat_all || app.queue.repeat_one ? app.selected_bg : app.panel_alt
-            color: app.text
+            background: app.state.queue.repeat_all || app.state.queue.repeat_one ? app.state.selected_bg : app.state.panel_alt
+            color: app.state.text
             corner_radius: 5
         }
         Button {
@@ -582,8 +582,8 @@ Screen {
             y: 210
             width: 120
             height: 28
-            background: app.panel
-            color: app.text
+            background: app.state.panel
+            color: app.state.text
             corner_radius: 5
         }
         Button {
@@ -593,17 +593,17 @@ Screen {
             y: 210
             width: 90
             height: 28
-            background: app.panel
-            color: app.text
+            background: app.state.panel
+            color: app.state.text
             corner_radius: 5
         }
         Label {
-            text: 'Volume  ' + app.volume_label
+            text: 'Volume  ' + app.state.volume_label
             x: 240
             y: 252
             width: 170
             height: 22
-            color: app.text
+            color: app.state.text
             font_size: 13
         }
         Button {
@@ -613,8 +613,8 @@ Screen {
             y: 280
             width: 44
             height: 28
-            background: app.panel_alt
-            color: app.text
+            background: app.state.panel_alt
+            color: app.state.text
             corner_radius: 5
             font_size: 16
         }
@@ -625,8 +625,8 @@ Screen {
             y: 280
             width: 44
             height: 28
-            background: app.panel_alt
-            color: app.text
+            background: app.state.panel_alt
+            color: app.state.text
             corner_radius: 5
             font_size: 16
         }
@@ -637,17 +637,17 @@ Screen {
             y: 280
             width: 62
             height: 28
-            background: app.panel_alt
-            color: app.text
+            background: app.state.panel_alt
+            color: app.state.text
             corner_radius: 5
         }
         Label {
-            text: 'Sleep timer  ' + app.sleep_label
+            text: 'Sleep timer  ' + app.state.sleep_label
             x: 450
             y: 252
             width: 200
             height: 22
-            color: app.text
+            color: app.state.text
             font_size: 13
         }
         Button {
@@ -657,8 +657,8 @@ Screen {
             y: 280
             width: 54
             height: 28
-            background: app.panel_alt
-            color: app.text
+            background: app.state.panel_alt
+            color: app.state.text
             corner_radius: 5
         }
         Button {
@@ -668,8 +668,8 @@ Screen {
             y: 280
             width: 54
             height: 28
-            background: app.panel_alt
-            color: app.text
+            background: app.state.panel_alt
+            color: app.state.text
             corner_radius: 5
         }
         Button {
@@ -679,8 +679,8 @@ Screen {
             y: 280
             width: 54
             height: 28
-            background: app.panel_alt
-            color: app.text
+            background: app.state.panel_alt
+            color: app.state.text
             corner_radius: 5
         }
         Button {
@@ -690,17 +690,17 @@ Screen {
             y: 280
             width: 54
             height: 28
-            background: app.panel_alt
-            color: app.text
+            background: app.state.panel_alt
+            color: app.state.text
             corner_radius: 5
         }
         Label {
-            text: 'Playback quality: ' + app.quality
+            text: 'Playback quality: ' + app.state.quality
             x: 240
             y: 330
             width: 240
             height: 22
-            color: app.muted
+            color: app.state.muted
             font_size: 12
         }
         Button {
@@ -710,8 +710,8 @@ Screen {
             y: 358
             width: 88
             height: 26
-            background: app.panel_alt
-            color: app.text
+            background: app.state.panel_alt
+            color: app.state.text
             corner_radius: 5
             font_size: 11
         }
@@ -722,8 +722,8 @@ Screen {
             y: 358
             width: 88
             height: 26
-            background: app.panel_alt
-            color: app.text
+            background: app.state.panel_alt
+            color: app.state.text
             corner_radius: 5
             font_size: 11
         }
@@ -734,18 +734,18 @@ Screen {
             y: 358
             width: 88
             height: 26
-            background: app.panel_alt
-            color: app.text
+            background: app.state.panel_alt
+            color: app.state.text
             corner_radius: 5
             font_size: 11
         }
         Label {
-            text: 'Renderer: ' + app.device_label
+            text: 'Renderer: ' + app.state.device_label
             x: 240
             y: 410
             width: 360
             height: 22
-            color: app.muted
+            color: app.state.muted
             font_size: 12
         }
     }
@@ -753,20 +753,20 @@ Screen {
     // ---------- queue ----------
     Rectangle {
         id: queue_screen
-        hidden: app.nav != 'queue'
+        hidden: app.state.nav != 'queue'
         x: 204
         y: 66
         width: root.width - 220
         height: root.height - 132
-        background: app.bg
+        background: app.state.bg
 
         Label {
-            text: 'Playback queue — ' + app.queue_label
+            text: 'Playback queue — ' + app.state.queue_label
             x: 16
             y: 10
             width: queue_screen.width - 32
             height: 26
-            color: app.text
+            color: app.state.text
             font_size: 17
             bold: true
         }
@@ -777,7 +777,7 @@ Screen {
             y: 42
             width: 80
             height: 28
-            background: app.accent_color
+            background: app.state.accent_color
             color: '#FFFFFF'
             corner_radius: 5
         }
@@ -788,8 +788,8 @@ Screen {
             y: 42
             width: 80
             height: 28
-            background: app.panel_alt
-            color: app.text
+            background: app.state.panel_alt
+            color: app.state.text
             corner_radius: 5
         }
         Button {
@@ -799,8 +799,8 @@ Screen {
             y: 42
             width: 80
             height: 28
-            background: app.panel_alt
-            color: app.text
+            background: app.state.panel_alt
+            color: app.state.text
             corner_radius: 5
         }
         Scroll {
@@ -809,10 +809,10 @@ Screen {
             y: 80
             width: queue_screen.width - 32
             height: queue_screen.height - 96
-            background: app.panel_alt
+            background: app.state.panel_alt
             corner_radius: 8
             Repeater {
-                model: app.queue_rows
+                model: app.state.queue_rows
                 key: item.meta
                 Button {
                     text: item.meta + '.  ' + item.title + '  —  ' + item.subtitle
@@ -821,8 +821,8 @@ Screen {
                     y: index * 42 + 6
                     width: queue_list.width - 64
                     height: 36
-                    background: item.playing ? app.selected_bg : app.panel
-                    color: app.text
+                    background: item.playing ? app.state.selected_bg : app.state.panel
+                    color: app.state.text
                     corner_radius: 6
                 }
                 Button {
@@ -832,8 +832,8 @@ Screen {
                     y: index * 42 + 9
                     width: 36
                     height: 30
-                    background: app.panel
-                    color: app.bad
+                    background: app.state.panel
+                    color: app.state.bad
                     corner_radius: 6
                 }
             }
@@ -843,20 +843,20 @@ Screen {
     // ---------- devices ----------
     Rectangle {
         id: devices_screen
-        hidden: app.nav != 'devices'
+        hidden: app.state.nav != 'devices'
         x: 204
         y: 66
         width: root.width - 220
         height: root.height - 132
-        background: app.bg
+        background: app.state.bg
 
         Label {
-            text: 'UPnP / DLNA devices — renderer: ' + app.device_label
+            text: 'UPnP / DLNA devices — renderer: ' + app.state.device_label
             x: 16
             y: 10
             width: devices_screen.width - 32
             height: 26
-            color: app.text
+            color: app.state.text
             font_size: 17
             bold: true
         }
@@ -867,7 +867,7 @@ Screen {
             y: 44
             width: 130
             height: 30
-            background: app.accent_color
+            background: app.state.accent_color
             color: '#FFFFFF'
             corner_radius: 6
         }
@@ -878,8 +878,8 @@ Screen {
             y: 44
             width: 140
             height: 30
-            background: app.panel_alt
-            color: app.text
+            background: app.state.panel_alt
+            color: app.state.text
             corner_radius: 6
         }
         Scroll {
@@ -888,10 +888,10 @@ Screen {
             y: 86
             width: devices_screen.width - 32
             height: devices_screen.height - 140
-            background: app.panel_alt
+            background: app.state.panel_alt
             corner_radius: 8
             Repeater {
-                model: app.device_rows
+                model: app.state.device_rows
                 key: item.id
                 Button {
                     text: item.name + '  [' + item.role + ']  ' + item.subtitle
@@ -900,8 +900,8 @@ Screen {
                     y: index * 62 + 8
                     width: device_list.width - 130
                     height: 48
-                    background: item.selected ? app.selected_bg : app.panel
-                    color: app.text
+                    background: item.selected ? app.state.selected_bg : app.state.panel
+                    color: app.state.text
                     corner_radius: 6
                 }
                 Button {
@@ -911,19 +911,19 @@ Screen {
                     y: index * 62 + 16
                     width: 96
                     height: 32
-                    background: app.panel
-                    color: app.accent_color
+                    background: app.state.panel
+                    color: app.state.accent_color
                     corner_radius: 6
                 }
             }
         }
         Label {
-            text: 'Last scan: ' + app.last_scan + '  ·  ' + app.status
+            text: 'Last scan: ' + app.state.last_scan + '  ·  ' + app.state.status
             x: 16
             y: devices_screen.height - 34
             width: devices_screen.width - 32
             height: 20
-            color: app.muted
+            color: app.state.muted
             font_size: 11
         }
     }
@@ -931,12 +931,12 @@ Screen {
     // ---------- settings ----------
     Rectangle {
         id: settings_screen
-        hidden: app.nav != 'settings'
+        hidden: app.state.nav != 'settings'
         x: 204
         y: 66
         width: root.width - 220
         height: root.height - 132
-        background: app.bg
+        background: app.state.bg
 
         Label {
             text: 'Settings'
@@ -944,7 +944,7 @@ Screen {
             y: 10
             width: settings_screen.width - 32
             height: 28
-            color: app.text
+            color: app.state.text
             font_size: 18
             bold: true
         }
@@ -954,7 +954,7 @@ Screen {
             y: 48
             width: 140
             height: 22
-            color: app.muted
+            color: app.state.muted
             font_size: 13
         }
         Button {
@@ -964,8 +964,8 @@ Screen {
             y: 44
             width: 80
             height: 28
-            background: app.settings.dark_theme ? app.panel_alt : app.selected_bg
-            color: app.text
+            background: app.state.settings.dark_theme ? app.state.panel_alt : app.state.selected_bg
+            color: app.state.text
             corner_radius: 5
         }
         Button {
@@ -975,8 +975,8 @@ Screen {
             y: 44
             width: 80
             height: 28
-            background: app.settings.dark_theme ? app.selected_bg : app.panel_alt
-            color: app.text
+            background: app.state.settings.dark_theme ? app.state.selected_bg : app.state.panel_alt
+            color: app.state.text
             corner_radius: 5
         }
         Button {
@@ -986,8 +986,8 @@ Screen {
             y: 44
             width: 80
             height: 28
-            background: app.panel_alt
-            color: app.text
+            background: app.state.panel_alt
+            color: app.state.text
             corner_radius: 5
         }
         Label {
@@ -996,7 +996,7 @@ Screen {
             y: 88
             width: 200
             height: 22
-            color: app.muted
+            color: app.state.muted
             font_size: 13
         }
         Button {
@@ -1006,8 +1006,8 @@ Screen {
             y: 86
             width: 44
             height: 28
-            background: app.panel_alt
-            color: app.text
+            background: app.state.panel_alt
+            color: app.state.text
             corner_radius: 5
         }
         Button {
@@ -1017,8 +1017,8 @@ Screen {
             y: 86
             width: 44
             height: 28
-            background: app.panel_alt
-            color: app.text
+            background: app.state.panel_alt
+            color: app.state.text
             corner_radius: 5
         }
         Button {
@@ -1028,8 +1028,8 @@ Screen {
             y: 86
             width: 44
             height: 28
-            background: app.panel_alt
-            color: app.text
+            background: app.state.panel_alt
+            color: app.state.text
             corner_radius: 5
         }
         Label {
@@ -1038,71 +1038,71 @@ Screen {
             y: 136
             width: 160
             height: 22
-            color: app.muted
+            color: app.state.muted
             font_size: 13
         }
         Button {
-            text: app.settings.auto_discover ? 'Auto-discover: ON' : 'Auto-discover: OFF'
+            text: app.state.settings.auto_discover ? 'Auto-discover: ON' : 'Auto-discover: OFF'
             on_tap: app.toggle_setting('auto_discover')
             x: 16
             y: 166
             width: 190
             height: 30
-            background: app.panel_alt
-            color: app.text
+            background: app.state.panel_alt
+            color: app.state.text
             corner_radius: 5
         }
         Button {
-            text: app.settings.mock_fallback ? 'Demo fallback: ON' : 'Demo fallback: OFF'
+            text: app.state.settings.mock_fallback ? 'Demo fallback: ON' : 'Demo fallback: OFF'
             on_tap: app.toggle_setting('mock_fallback')
             x: 214
             y: 166
             width: 190
             height: 30
-            background: app.panel_alt
-            color: app.text
+            background: app.state.panel_alt
+            color: app.state.text
             corner_radius: 5
         }
         Button {
-            text: app.settings.renderer_mode ? 'Renderer mode: ON' : 'Renderer mode: OFF'
+            text: app.state.settings.renderer_mode ? 'Renderer mode: ON' : 'Renderer mode: OFF'
             on_tap: app.toggle_setting('renderer_mode')
             x: 412
             y: 166
             width: 190
             height: 30
-            background: app.panel_alt
-            color: app.text
+            background: app.state.panel_alt
+            color: app.state.text
             corner_radius: 5
         }
         Button {
-            text: app.settings.server_mode ? 'Server mode: ON' : 'Server mode: OFF'
+            text: app.state.settings.server_mode ? 'Server mode: ON' : 'Server mode: OFF'
             on_tap: app.toggle_setting('server_mode')
             x: 610
             y: 166
             width: 190
             height: 30
-            background: app.panel_alt
-            color: app.text
+            background: app.state.panel_alt
+            color: app.state.text
             corner_radius: 5
         }
         Button {
-            text: app.settings.transcode ? 'Transcoding: ON' : 'Transcoding: OFF'
+            text: app.state.settings.transcode ? 'Transcoding: ON' : 'Transcoding: OFF'
             on_tap: app.toggle_setting('transcode')
             x: 16
             y: 206
             width: 190
             height: 30
-            background: app.panel_alt
-            color: app.text
+            background: app.state.panel_alt
+            color: app.state.text
             corner_radius: 5
         }
         Label {
-            text: 'Storage: ' + app.settings_path
+            text: 'Storage: ' + app.state.settings_path
             x: 16
             y: 260
             width: settings_screen.width - 32
             height: 22
-            color: app.muted
+            color: app.state.muted
             font_size: 11
         }
         Label {
@@ -1111,7 +1111,7 @@ Screen {
             y: settings_screen.height - 40
             width: settings_screen.width - 32
             height: 22
-            color: app.muted
+            color: app.state.muted
             font_size: 11
         }
     }
@@ -1123,26 +1123,26 @@ Screen {
         y: root.height - 66
         width: root.width
         height: 66
-        background: app.panel
+        background: app.state.panel
         corner_radius: 0
 
         Label {
-            text: app.now_title
+            text: app.state.now_title
             x: 16
             y: 8
             width: 300
             height: 22
-            color: app.text
+            color: app.state.text
             font_size: 14
             bold: true
         }
         Label {
-            text: app.progress_label
+            text: app.state.progress_label
             x: 16
             y: 32
             width: 300
             height: 18
-            color: app.muted
+            color: app.state.muted
             font_size: 11
         }
         Button {
@@ -1152,19 +1152,19 @@ Screen {
             y: 16
             width: 56
             height: 34
-            background: app.panel_alt
-            color: app.text
+            background: app.state.panel_alt
+            color: app.state.text
             corner_radius: 6
             font_size: 14
         }
         Button {
-            text: app.playback.state == 'playing' ? 'Pause' : 'Play'
+            text: app.state.playback.state == 'playing' ? 'Pause' : 'Play'
             on_tap: app.toggle_play()
             x: 404
             y: 16
             width: 82
             height: 34
-            background: app.accent_color
+            background: app.state.accent_color
             color: '#FFFFFF'
             corner_radius: 6
         }
@@ -1175,8 +1175,8 @@ Screen {
             y: 16
             width: 56
             height: 34
-            background: app.panel_alt
-            color: app.text
+            background: app.state.panel_alt
+            color: app.state.text
             corner_radius: 6
             font_size: 14
         }
@@ -1187,20 +1187,20 @@ Screen {
             y: 16
             width: 110
             height: 34
-            background: app.panel_alt
-            color: app.text
+            background: app.state.panel_alt
+            color: app.state.text
             corner_radius: 6
             font_size: 12
         }
         Button {
-            text: 'Queue (' + app.queue_label + ')'
+            text: 'Queue (' + app.state.queue_label + ')'
             on_tap: app.set_nav('queue')
             x: 694
             y: 16
             width: 170
             height: 34
-            background: app.panel_alt
-            color: app.text
+            background: app.state.panel_alt
+            color: app.state.text
             corner_radius: 6
             font_size: 12
         }
@@ -1211,18 +1211,18 @@ Screen {
             y: 16
             width: 40
             height: 34
-            background: app.panel_alt
-            color: app.text
+            background: app.state.panel_alt
+            color: app.state.text
             corner_radius: 6
             font_size: 16
         }
         Label {
-            text: app.volume_label
+            text: app.state.volume_label
             x: 928
             y: 23
             width: 50
             height: 22
-            color: app.text
+            color: app.state.text
             font_size: 12
             align: center
         }
@@ -1233,8 +1233,8 @@ Screen {
             y: 16
             width: 40
             height: 34
-            background: app.panel_alt
-            color: app.text
+            background: app.state.panel_alt
+            color: app.state.text
             corner_radius: 6
             font_size: 16
         }
@@ -1245,8 +1245,8 @@ Screen {
             y: 16
             width: 82
             height: 34
-            background: app.panel_alt
-            color: app.text
+            background: app.state.panel_alt
+            color: app.state.text
             corner_radius: 6
             font_size: 12
         }

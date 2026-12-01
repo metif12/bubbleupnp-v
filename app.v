@@ -325,7 +325,7 @@ pub fn (mut app BubbleApp) play_all() {
 	mut items := []MediaItem{}
 	app.library.flatten(app.current_parent(), mut items)
 	if items.len == 0 {
-		items = app.visible_items
+		items = app.visible_items.clone()
 	}
 	app.queue.clear()
 	app.queue.add_all(items, app.renderer_id, app.current_title())

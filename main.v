@@ -35,9 +35,9 @@ fn main() {
 	}
 	ui2.after(1.0, tick)
 	ui2.after(0.6, initial_scan)
-	ui2.run_vml[&BubbleApp](
+	ui2.run_vml[AppModel](
 		source: app_vml_source
-		model: app_state
+		model: AppModel{}
 		title: 'BubbleUPnP V — DLNA / Chromecast style controller'
 		width: 1180
 		height: 760
