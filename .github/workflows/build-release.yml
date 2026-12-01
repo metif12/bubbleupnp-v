@@ -26,9 +26,9 @@ jobs:
         shell: bash
     steps:
       - uses: actions/checkout@v4
-      - uses: vlang/setup-v@v1
+      - uses: vlang/setup-v@v1.7
         with:
-          version: ${{ env.V_VERSION }}
+          stable: true
       - name: Install ui2 module
         run: |
           mkdir -p "$HOME/.vmodules"
@@ -64,9 +64,9 @@ jobs:
             apt: false
     steps:
       - uses: actions/checkout@v4
-      - uses: vlang/setup-v@v1
+      - uses: vlang/setup-v@v1.7
         with:
-          version: ${{ env.V_VERSION }}
+          stable: true
       - name: Install ui2 module
         run: |
           mkdir -p "$HOME/.vmodules"
