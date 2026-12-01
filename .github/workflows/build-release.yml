@@ -83,7 +83,7 @@ jobs:
           - os: ubuntu-latest
             name: android-arm64
             output: bubbleupnp-v-android-arm64
-            command: v -enable-globals -gc none -os android -arch arm64 -cc "$ANDROID_CC" -d ui2_custom_rendering -o bubbleupnp-v-android-arm64 .
+            command: v -enable-globals -gc none -d SOKOL_GLES3 -os android -arch arm64 -cc "$ANDROID_CC" -d ui2_custom_rendering -o bubbleupnp-v-android-arm64 .
             apt: false
     steps:
       - uses: actions/checkout@v4
