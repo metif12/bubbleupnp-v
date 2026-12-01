@@ -83,7 +83,7 @@ jobs:
           - os: ubuntu-latest
             name: android-source
             output: bubbleupnp-v-android-source.tar.gz
-            command: tar --warning=no-file-changed -czf bubbleupnp-v-android-source.tar.gz --exclude=.git --exclude='*.log' --exclude='bubbleupnp-v*' .
+            command: 'tar -czf "$RUNNER_TEMP/bubbleupnp-v-android-source.tar.gz" --exclude=.git --exclude="*.log" . && mv "$RUNNER_TEMP/bubbleupnp-v-android-source.tar.gz" .'
             apt: false
     steps:
       - uses: actions/checkout@v4
