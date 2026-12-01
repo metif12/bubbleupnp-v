@@ -68,8 +68,9 @@ v -enable-globals -d ui2_custom_rendering run .
 Android and iOS use ui2's `gg`/Sokol and `uikit` backends respectively; they
 need the platform SDK/NDK and a platform launcher, and were **not** built in
 this environment (Windows). The V source and VML document are shared with the
-desktop build. The Android CI artifact is an arm64 native executable, not yet
-an installable APK — see [ROADMAP.md](ROADMAP.md) v0.2.
+desktop build. The Android CI artifact is a source bundle with an experimental
+NDK recipe (`scripts/build-android.sh`), not an installable APK — see
+[ROADMAP.md](ROADMAP.md) v0.2.
 
 ## CI and releases
 
@@ -80,7 +81,7 @@ artifacts in parallel:
 | --- | --- | --- |
 | `build (linux-amd64)` | ubuntu-latest | `bubbleupnp-v-linux-amd64` |
 | `build (windows-amd64)` | windows-latest | `bubbleupnp-v-windows-amd64.exe` |
-| `build (android-arm64)` | ubuntu-latest + Android NDK | `bubbleupnp-v-android-arm64` |
+| `build (android-source)` | ubuntu-latest | `bubbleupnp-v-android-source.tar.gz` (source + NDK recipe) |
 
 Pushing a `v*` tag publishes all three as assets on a generated GitHub Release:
 

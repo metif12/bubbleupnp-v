@@ -81,9 +81,9 @@ jobs:
             command: v -enable-globals -d ui2_custom_rendering -o bubbleupnp-v-windows-amd64.exe .
             apt: false
           - os: ubuntu-latest
-            name: android-arm64
-            output: bubbleupnp-v-android-arm64
-            command: 'CFLAGS="-DSOKOL_GLES3" LDFLAGS="-L$PWD -lGLESv2 -lEGL" v -enable-globals -gc none -os android -arch arm64 -cc "$ANDROID_CC" -d ui2_custom_rendering -o bubbleupnp-v-android-arm64 .'
+            name: android-source
+            output: bubbleupnp-v-android-source.tar.gz
+            command: tar -czf bubbleupnp-v-android-source.tar.gz --exclude=.git --exclude='*.log' --exclude='bubbleupnp-v*' .
             apt: false
     steps:
       - uses: actions/checkout@v4
@@ -166,6 +166,6 @@ jobs:
             Assets:
             - `bubbleupnp-v-linux-amd64` — native Linux binary with the custom gg renderer.
             - `bubbleupnp-v-windows-amd64.exe` — native Windows binary with the custom gg renderer.
-            - `bubbleupnp-v-android-arm64` — Android arm64 native executable cross-compiled with the NDK. It requires an APK/JNI wrapper to install as a normal app; see ROADMAP.md.
+            - `bubbleupnp-v-android-source.tar.gz` — source + NDK build recipe for Android arm64. An installable APK needs a JNI wrapper (ROADMAP.md v0.2); ui2 HEAD cannot produce one cross-compiled here yet.
 
             Unit tests run in CI before these artifacts are built.

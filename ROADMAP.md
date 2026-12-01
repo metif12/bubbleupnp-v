@@ -13,7 +13,7 @@ Status legend: ✅ shipped · 🚧 in progress · ⬜ planned · ❄️ out of s
 - [x] Embedded HTTP media server with byte-range support.
 - [x] VML UI: browse, search, now playing, queue, devices, settings, transport bar.
 - [x] Dark/light themes, filters, settings persistence.
-- [x] Unit tests and CI for Linux, Windows, Android arm64 cross-build.
+- [x] Unit tests and CI for Linux and Windows binaries plus an Android source/NDK bundle.
 - [x] GitHub Releases with per-platform artifacts when a `v*` tag is pushed.
 
 ## v0.2 — packaging and distribution 🚧
