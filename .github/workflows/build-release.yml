@@ -26,9 +26,24 @@ jobs:
         shell: bash
     steps:
       - uses: actions/checkout@v4
-      - uses: vlang/setup-v@v1.7
-        with:
-          stable: true
+      - name: Install V ${{ env.V_VERSION }} (prebuilt release zip)
+        run: |
+          set -euo pipefail
+          case "${{ runner.os }}" in
+            Linux) asset=v_linux.zip ;;
+            Windows) asset=v_windows.zip ;;
+            macOS)
+              if [ "$(uname -m)" = "arm64" ]; then asset=v_macos_arm64.zip; else asset=v_macos_x86_64.zip; fi
+              ;;
+          esac
+          curl -fsSL -o v-release.zip "https://github.com/vlang/v/releases/download/${V_VERSION}/${asset}"
+          if [ "${{ runner.os }}" = "Windows" ]; then
+            DEST=$(cygpath -w "$HOME")
+            powershell -NoProfile -Command "Expand-Archive -Force v-release.zip -DestinationPath '$DEST'"
+          else
+            unzip -q -o v-release.zip -d "$HOME"
+          fi
+          echo "$HOME/v" >> "$GITHUB_PATH"
       - name: Install ui2 module
         run: |
           mkdir -p "$HOME/.vmodules"
@@ -64,9 +79,24 @@ jobs:
             apt: false
     steps:
       - uses: actions/checkout@v4
-      - uses: vlang/setup-v@v1.7
-        with:
-          stable: true
+      - name: Install V ${{ env.V_VERSION }} (prebuilt release zip)
+        run: |
+          set -euo pipefail
+          case "${{ runner.os }}" in
+            Linux) asset=v_linux.zip ;;
+            Windows) asset=v_windows.zip ;;
+            macOS)
+              if [ "$(uname -m)" = "arm64" ]; then asset=v_macos_arm64.zip; else asset=v_macos_x86_64.zip; fi
+              ;;
+          esac
+          curl -fsSL -o v-release.zip "https://github.com/vlang/v/releases/download/${V_VERSION}/${asset}"
+          if [ "${{ runner.os }}" = "Windows" ]; then
+            DEST=$(cygpath -w "$HOME")
+            powershell -NoProfile -Command "Expand-Archive -Force v-release.zip -DestinationPath '$DEST'"
+          else
+            unzip -q -o v-release.zip -d "$HOME"
+          fi
+          echo "$HOME/v" >> "$GITHUB_PATH"
       - name: Install ui2 module
         run: |
           mkdir -p "$HOME/.vmodules"
