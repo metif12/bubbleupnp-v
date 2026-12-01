@@ -47,8 +47,8 @@ jobs:
       - name: Install ui2 module
         run: |
           mkdir -p "$HOME/.vmodules"
-          git clone https://github.com/vlang/ui2.git "$HOME/.vmodules/ui2"
-          git -C "$HOME/.vmodules/ui2" checkout --detach 9e4344ef8eebff986b70be79501f932bf086d0da
+          git clone --depth 1 https://github.com/vlang/ui2.git "$HOME/.vmodules/ui2"
+          git -C "$HOME/.vmodules/ui2" log -1 --oneline
       - name: Run tests
         run: v test .
 
@@ -104,8 +104,8 @@ jobs:
       - name: Install ui2 module
         run: |
           mkdir -p "$HOME/.vmodules"
-          git clone https://github.com/vlang/ui2.git "$HOME/.vmodules/ui2"
-          git -C "$HOME/.vmodules/ui2" checkout --detach 9e4344ef8eebff986b70be79501f932bf086d0da
+          git clone --depth 1 https://github.com/vlang/ui2.git "$HOME/.vmodules/ui2"
+          git -C "$HOME/.vmodules/ui2" log -1 --oneline
       - name: Install Linux graphics dependencies
         if: matrix.apt
         run: |
